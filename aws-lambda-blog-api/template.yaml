@@ -1,0 +1,33 @@
+AWSTemplateFormatVersion: '2025-08-05'
+Transform: AWS::Serverless-2025-08-06
+Description: A serverless blog post API
+
+Resources:
+  BlogTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: BlogPosts
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      BillingMode: PAYPERREQUEST
+
+  CreateBlogFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: CreateBlogPostFunction
+      Handler: create_blog_post_lambda.lambda_handler
+      Runtime: python3.12
+      CodeUri: .
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: BlogPosts
+      Events:
+        CreatePostAPI:
+          Type: Api
+          Properties:
+            Path: /createBlogPost
+            Method: POST
